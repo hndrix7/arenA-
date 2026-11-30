@@ -1,8 +1,7 @@
--- =============================================================
+-- ===========================================================
 -- Arena+ | Banco de dados MySQL 8.0+
 -- Projeto acadêmico P06 - Fábrica de Software / UNIVILLE
 -- =============================================================
-USE arena;
 
 CREATE DATABASE IF NOT EXISTS arena_plus
   CHARACTER SET utf8mb4
@@ -322,6 +321,7 @@ CREATE TABLE IF NOT EXISTS historico_campeonato (
 -- Critérios de desempate: pontos, saldo, pontos marcados, vitórias.
 -- ================================================================
 CREATE OR REPLACE VIEW vw_classificacao AS
+
 WITH desempenho AS (
     SELECT
         i.id_campeonato,
@@ -392,7 +392,8 @@ SELECT
 FROM pontuacao;
 
 -- ======================================================================
--- TRIGGERS: validações de negócio no banco e trilha de auditoria.
+-- TRIGGERS: validações de negócio no banco (segunda camada de proteção).
+-- A trilha de auditoria (históricos) é gravada pelo back-end.
 -- Regras de autorização (diretor/organizador) ainda são do backend;
 -- estes triggers protegem estados/integridade, não substituem autorização.
 -- ====================================================================
@@ -487,8 +488,9 @@ BEGIN
     SELECT status INTO v_status FROM campeonato WHERE id_campeonato = OLD.id_campeonato;
     IF v_status = 'ENCERRADO' AND
        (OLD.status <> NEW.status OR OLD.id_inscricao_a <> NEW.id_inscricao_a
-        OR OLD.id_inscricao_b <> NEW.id_inscricao_b OR OLD.data_hora <> NEW.data_hora
-        OR OLD.id_local <> NEW.id_local) THEN
+        OR OLD.id_inscricao_b <> NEW.id_inscricao_b
+        OR NOT (OLD.data_hora <=> NEW.data_hora)
+        OR NOT (OLD.id_local <=> NEW.id_local)) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Campeonato encerrado: alteracao de partida bloqueada.';
     END IF;
     SELECT status INTO v_status_a FROM inscricao
@@ -508,26 +510,15 @@ BEGIN
     DECLARE v_campeonato BIGINT UNSIGNED;
     DECLARE v_status_campeonato VARCHAR(20);
     DECLARE v_status_partida VARCHAR(20);
-    SELECT id_campeonato, status INTO v_campeonato, v_status_campeonato
+    SELECT id_campeonato, status INTO v_campeonato, v_status_partida
       FROM partida WHERE id_partida = NEW.id_partida;
-    SELECT status INTO v_status_partida FROM partida WHERE id_partida = NEW.id_partida;
+    SELECT status INTO v_status_campeonato FROM campeonato WHERE id_campeonato = v_campeonato;
     IF v_status_partida = 'CANCELADA' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Nao se registra resultado em partida cancelada.';
     END IF;
     IF v_status_campeonato = 'ENCERRADO' AND NEW.status <> 'RASCUNHO' THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Campeonato encerrado: novo resultado confirmado bloqueado.';
     END IF;
-END$$
-
-CREATE TRIGGER trg_resultado_ai
-AFTER INSERT ON resultado
-FOR EACH ROW
-BEGIN
-    INSERT INTO historico_resultado
-        (id_resultado, id_usuario, acao, placar_a_novo, placar_b_novo, status_novo)
-    VALUES
-        (NEW.id_resultado, NEW.registrado_por, 'CRIADO',
-         NEW.placar_a, NEW.placar_b, NEW.status);
 END$$
 
 CREATE TRIGGER trg_resultado_bu
@@ -545,42 +536,6 @@ BEGIN
     IF v_status_campeonato = 'ENCERRADO' AND
        (OLD.placar_a <> NEW.placar_a OR OLD.placar_b <> NEW.placar_b OR OLD.status <> NEW.status) THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Campeonato encerrado: alteracao de resultado bloqueada.';
-    END IF;
-END$$
-
-CREATE TRIGGER trg_resultado_au
-AFTER UPDATE ON resultado
-FOR EACH ROW
-BEGIN
-    IF OLD.placar_a <> NEW.placar_a OR OLD.placar_b <> NEW.placar_b OR OLD.status <> NEW.status THEN
-        INSERT INTO historico_resultado
-            (id_resultado, id_usuario, acao,
-             placar_a_anterior, placar_b_anterior,
-             placar_a_novo, placar_b_novo,
-             status_anterior, status_novo, motivo)
-        VALUES
-            (NEW.id_resultado, NEW.registrado_por,
-             CASE
-                WHEN OLD.status <> 'CONFIRMADO' AND NEW.status = 'CONFIRMADO' THEN 'CONFIRMADO'
-                WHEN NEW.status = 'ANULADO' THEN 'ANULADO'
-                ELSE 'ALTERADO'
-             END,
-             OLD.placar_a, OLD.placar_b,
-             NEW.placar_a, NEW.placar_b,
-             OLD.status, NEW.status, NULL);
-    END IF;
-END$$
-
-CREATE TRIGGER trg_campeonato_au
-AFTER UPDATE ON campeonato
-FOR EACH ROW
-BEGIN
-    IF OLD.status <> NEW.status THEN
-        INSERT INTO historico_campeonato
-            (id_campeonato, id_usuario, status_anterior, status_novo, motivo)
-        VALUES
-            (NEW.id_campeonato, NEW.id_organizador,
-             OLD.status, NEW.status, NULL);
     END IF;
 END$$
 
