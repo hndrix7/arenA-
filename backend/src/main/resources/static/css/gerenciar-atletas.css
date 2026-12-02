@@ -1,0 +1,69 @@
+/* Tela Gerenciar Atletas - mesmo padrão visual de gerenciar-equipes.css */
+
+.container-atletas {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.cabecalho-pagina {
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.cabecalho-pagina h1 {
+    color: var(--verde-escuro);
+    margin-bottom: 10px;
+}
+
+.cabecalho-pagina p {
+    color: #555;
+}
+
+.equipe-info {
+    padding: 25px 30px;
+    margin-bottom: 25px;
+}
+
+.equipe-info h2 {
+    color: var(--verde-escuro);
+    margin-bottom: 18px;
+}
+
+.informacoes-equipe {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+}
+
+.informacoes-equipe div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.informacoes-equipe strong {
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.acoes-topo {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.btn-criar {
+    background: var(--verde-escuro);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-criar:hover {
+    background: var(--verde);
+}
