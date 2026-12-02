@@ -30,8 +30,21 @@ document.querySelector('form').addEventListener('submit', async (e) => {
       body: JSON.stringify(dados)
     });
 
+<<<<<<< HEAD
     if (!resposta.ok) {
       alert('Não foi possível criar. Confira os campos (datas, limite de equipes, etc.).');
+=======
+    if (resposta.status === 401) {
+      alert('Sua sessão expirou. Faça login novamente.');
+      window.location.href = 'index.html';
+      return;
+    }
+
+    if (!resposta.ok) {
+      // a API devolve { mensagem, campos } explicando o erro
+      const erro = await resposta.json().catch(() => null);
+      alert(erro && erro.mensagem ? erro.mensagem : 'Não foi possível criar. Confira os campos.');
+>>>>>>> 486b17a (front Atualizado-versão final)
       return;
     }
 

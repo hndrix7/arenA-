@@ -2,6 +2,10 @@
 :root {
   /* Paleta tirada do Figma */
   --verde-escuro: #063e29;
+<<<<<<< HEAD
+=======
+  --verde: #0b5d3b; /* usado no hover dos botões; não estava definido */
+>>>>>>> 486b17a (front Atualizado-versão final)
   --oliva: #5e7050;
   --vermelho: #b01f24;
   --vermelho-escuro: #8f171b;
