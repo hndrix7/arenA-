@@ -72,7 +72,7 @@ Em caso de empate na classificação, são considerados, nesta ordem:
 
 —————————————————————————
 
-Como executar o projeto
+Como executar o projeto:
 
 A aplicação foi preparada para execução local.
 
@@ -82,7 +82,7 @@ Java 21
 MySQL 8
 Maven
 
-Tutorial de Execução:
+Passo a Passo:
 
 ### 1. Instalar o Java 21 (JDK)
 
