@@ -82,7 +82,7 @@ Java 21
 MySQL 8
 Maven
 
-## Tutorial de Execução:
+Tutorial de Execução:
 
 ### 1. Instalar o Java 21 (JDK)
 
